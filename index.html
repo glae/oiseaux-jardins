@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f7ef">
+    <title>Bird count</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐤</text></svg>">
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #23332b;
+            background: #f3f7ef;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --green: #276344;
+            --green-dark: #194b32;
+            --muted: #627168;
+            --line: #e2e9df;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid #e6a83c;
+            outline-offset: 3px;
+        }
+
+        .page {
+            width: min(100% - 28px, 1100px);
+            margin: 0 auto;
+            padding: 28px 0 40px;
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--green);
+            font-size: .9rem;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 12px;
+            background: #e3eddf;
+            font-size: 1.35rem;
+        }
+
+        .intro {
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #203d2c;
+            font-size: clamp(1.7rem, 6vw, 2.45rem);
+            letter-spacing: -.04em;
+        }
+
+        .intro p {
+            max-width: 620px;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .summary {
+            position: sticky;
+            z-index: 2;
+            top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: rgb(255 255 255 / 96%);
+            box-shadow: 0 5px 18px rgb(34 61 43 / 7%);
+            backdrop-filter: blur(8px);
+        }
+
+        .summary-count {
+            min-width: 0;
+            font-size: .95rem;
+            font-weight: 700;
+        }
+
+        .summary-count strong {
+            display: block;
+            color: var(--green);
+            font-size: 1.2rem;
+        }
+
+        .summary-count span {
+            color: var(--muted);
+            font-size: .82rem;
+            font-weight: 400;
+        }
+
+        .summary-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .save-status {
+            min-height: 1em;
+            color: var(--muted);
+            font-size: .72rem;
+            text-align: right;
+        }
+
+        .clear-button {
+            min-height: 40px;
+            padding: 0 12px;
+            border: 1px solid #d5dfd4;
+            border-radius: 10px;
+            background: #fff;
+            color: #42564a;
+            font-size: .82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .clear-button:hover {
+            border-color: #b94a3f;
+            color: #a43730;
+        }
+
+        .bird-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .bird-card {
+            display: grid;
+            grid-template-columns: 58px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            min-height: 84px;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 2px 6px rgb(34 61 43 / 3%);
+        }
+
+        .bird-image {
+            width: 58px;
+            height: 58px;
+            border-radius: 11px;
+            background: #edf2e9;
+            object-fit: cover;
+        }
+
+        .bird-name {
+            margin: 0;
+            font-size: .96rem;
+            line-height: 1.3;
+        }
+
+        .unidentified-section {
+            margin-top: 24px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: #fff;
+        }
+
+        .unidentified-section h2 {
+            margin: 0;
+            color: #203d2c;
+            font-size: 1.1rem;
+        }
+
+        .unidentified-help {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: .88rem;
+            line-height: 1.45;
+        }
+
+        .unidentified-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .unidentified-description {
+            display: block;
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #dbe5d9;
+            border-radius: 10px;
+            background: #fff;
+            color: #203d2c;
+            font-size: .9rem;
+            line-height: 1.4;
+            resize: vertical;
+        }
+
+        .unidentified-description::placeholder {
+            color: #77857b;
+        }
+
+        .unidentified-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 42px;
+            align-items: center;
+            gap: 8px;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fbfcfa;
+        }
+
+        .remove-unidentified {
+            width: 42px;
+            height: 42px;
+            border: 1px solid #e5d6d3;
+            border-radius: 10px;
+            background: #fff;
+            color: #a43730;
+            font-size: 1.25rem;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .add-unidentified {
+            width: 100%;
+            min-height: 44px;
+            margin-top: 12px;
+            padding: 8px 12px;
+            border: 1px solid #cbdccc;
+            border-radius: 11px;
+            background: #edf5eb;
+            color: var(--green-dark);
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .add-unidentified:hover {
+            border-color: var(--green);
+            background: #e3efdf;
+        }
+
+        .bird-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .step-button {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            place-items: center;
+            border: 1px solid #dbe5d9;
+            border-radius: 12px;
+            background: #f7faf5;
+            color: var(--green);
+            font-size: 1.35rem;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .step-button:hover:not(:disabled) {
+            border-color: var(--green);
+            background: #edf5eb;
+        }
+
+        .step-button:disabled {
+            color: #aeb8af;
+            cursor: default;
+        }
+
+        .bird-count {
+            width: 48px;
+            height: 42px;
+            padding: 0 3px;
+            border: 1px solid #dbe5d9;
+            border-radius: 10px;
+            background: #fff;
+            color: #203d2c;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        .bird-count::-webkit-inner-spin-button,
+        .bird-count::-webkit-outer-spin-button {
+            margin: 0;
+            -webkit-appearance: none;
+        }
+
+        details {
+            margin-top: 28px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        summary {
+            color: var(--green-dark);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .resources {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0 0;
+            padding-left: 20px;
+            color: var(--muted);
+            font-size: .9rem;
+            line-height: 1.45;
+        }
+
+        a {
+            color: var(--green);
+        }
+
+        .footer {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+
+        @media (min-width: 540px) {
+            .page {
+                padding-top: 38px;
+            }
+
+            .bird-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .bird-card {
+                grid-template-columns: 54px minmax(0, 1fr);
+                align-content: center;
+                gap: 8px 11px;
+                padding: 12px;
+            }
+
+            .bird-image {
+                grid-row: span 2;
+                width: 54px;
+                height: 54px;
+            }
+
+            .bird-name {
+                align-self: end;
+            }
+
+            .bird-controls {
+                align-self: start;
+                gap: 6px;
+            }
+
+            .step-button {
+                width: 36px;
+                height: 36px;
+                flex-basis: 36px;
+                border-radius: 10px;
+            }
+
+            .bird-count {
+                width: 43px;
+                height: 36px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .bird-list {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media print {
+            :root {
+                background: #fff;
+            }
+
+            .page {
+                width: 100%;
+                padding: 0;
+            }
+
+            .summary {
+                position: static;
+                box-shadow: none;
+            }
+
+            .summary-actions,
+            .bird-controls,
+            details,
+            .add-unidentified,
+            .remove-unidentified {
+                display: none;
+            }
+
+            .bird-list {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .bird-card {
+                grid-template-columns: 38px minmax(0, 1fr) 22px;
+                min-height: 54px;
+                padding: 6px;
+                box-shadow: none;
+            }
+
+            .bird-card::after {
+                align-self: center;
+                content: "☐";
+                font-size: 1.2rem;
+                text-align: center;
+            }
+
+            .bird-image {
+                grid-row: auto;
+                width: 38px;
+                height: 38px;
+            }
+
+            .unidentified-section {
+                break-inside: avoid;
+            }
+
+            .unidentified-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .unidentified-description {
+                min-height: 1.5em;
+                border: 0;
+                border-bottom: 1px solid #888;
+                border-radius: 0;
+                resize: none;
+            }
+
+            .unidentified-list::after {
+                min-height: 3em;
+                background: repeating-linear-gradient(
+                    to bottom,
+                    transparent 0,
+                    transparent 1.2em,
+                    #888 1.25em,
+                    transparent 1.3em
+                );
+                content: "";
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="topline"><span class="brand-icon" aria-hidden="true">🐦</span> <span id="brand-text">GARDEN BIRD OBSERVATIONS</span></div>
+        <header class="intro">
+            <h1 id="page-title">Bird count</h1>
+            <p id="page-intro">Record the birds you observe. Your count is saved automatically on this device.</p>
+        </header>
+
+        <section class="summary" id="count-summary" aria-label="Count summary">
+            <div class="summary-count" aria-live="polite">
+                <strong id="total-count">0 birds</strong>
+                <span id="species-count">0 identified species</span>
+            </div>
+            <div class="summary-actions">
+                <span class="save-status" id="save-status" role="status">Ready</span>
+                <button class="clear-button" id="clear-button" type="button">Clear all</button>
+            </div>
+        </section>
+
+        <section class="bird-list" id="bird-list" aria-label="Bird species"></section>
+
+        <section class="unidentified-section" aria-labelledby="unidentified-heading">
+            <h2 id="unidentified-heading">Unidentified birds</h2>
+            <p class="unidentified-help" id="unidentified-help">Add one line for each bird and describe it.</p>
+            <div class="unidentified-list" id="unidentified-list"></div>
+            <button class="add-unidentified" id="add-unidentified" type="button">+ Add an unidentified bird</button>
+        </section>
+
+        <details>
+            <summary id="resources-heading">Useful resources</summary>
+            <ul class="resources">
+                <li><a id="resource-gardens" href="https://www.oiseauxdesjardins.fr" target="_blank" rel="noopener noreferrer">Birds in Gardens</a></li>
+                <li><a id="resource-lpo" href="https://www.lpo.fr" target="_blank" rel="noopener noreferrer">League for the Protection of Birds (LPO)</a></li>
+                <li><a id="resource-confusion" href="https://cdnfiles1.biolovision.net/www.oiseauxdesjardins.fr/userfiles/FichesconfusionTOUTES.pdf" target="_blank" rel="noopener noreferrer">Species identification guide</a></li>
+                <li><a id="resource-lpo-species" href="https://www.lpo.fr/decouvrir-la-nature/conseils-biodiversite/conseils-biodiversite/conseils-biodiversite?Th%C3%A9matique%20Conseil=Fiche%20esp%C3%A8ce&Esp%C3%A8ce=Oiseaux%20des%20jardins" target="_blank" rel="noopener noreferrer">Species profiles (LPO)</a></li>
+                <li><a id="resource-gardens-species" href="https://www.oiseauxdesjardins.fr/index.php?m_id=20112" target="_blank" rel="noopener noreferrer">Species profiles (Birds in Gardens)</a></li>
+                <li><a id="resource-lpo-inventory" href="https://www.lpo.fr/lpo-locales/lpo-ile-de-france/education-a-la-nature/outils-pedagogiques-lpo-idf2/fiche-inventaire-des-oiseaux" target="_blank" rel="noopener noreferrer">Bird inventory sheet (LPO Île-de-France)</a></li>
+                <li><a id="resource-print" href="#print">Print this page as a bird checklist</a></li>
+                <li><a id="resource-france-birds" href="https://fr.wikipedia.org/wiki/Liste_des_oiseaux_de_France" target="_blank" rel="noopener noreferrer">Bird species recorded in France (Wikipedia, French)</a></li>
+            </ul>
+        </details>
+
+        <p class="footer" id="page-footer">A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.</p>
+    </main>
+
+    <script>
+        const storageKey = "comptage-oiseaux-v1";
+        const language = (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+        const ui = language === "fr" ? {
+            title: "Comptage des oiseaux",
+            brand: "OBSERVATIONS AU JARDIN",
+            intro: "Notez les oiseaux observés. Votre comptage est enregistré automatiquement sur cet appareil.",
+            countSummary: "Résumé du comptage",
+            birdSpecies: "Espèces d'oiseaux",
+            unidentifiedHeading: "Oiseaux non identifiés",
+            unidentifiedHelp: "Ajoutez une ligne pour chaque oiseau et décrivez-le.",
+            addUnidentified: "+ Ajouter un oiseau non identifié",
+            resourcesHeading: "Ressources utiles",
+            gardenResource: "Oiseaux des jardins",
+            lpoResource: "Ligue pour la protection des oiseaux (LPO)",
+            confusionResource: "Fiche de confusion des espèces",
+            lpoSpeciesResource: "Fiches espèces (LPO)",
+            gardenSpeciesResource: "Fiches espèces (Oiseaux des jardins)",
+            lpoInventoryResource: "Fiche inventaire des oiseaux (LPO Île-de-France)",
+            printChecklist: "Version papier : liste à cocher",
+            franceBirdsResource: "Liste des oiseaux recensés en France (Wikipédia)",
+            footer: "Version mobile simplifiée de la page « Transmettre les observations de mon jardin » d’Oiseaux des jardins. Les données restent dans le stockage local de ce navigateur.",
+            ready: "Prêt",
+            clearAll: "Tout effacer",
+            saved: "Enregistré sur cet appareil",
+            saveError: "Sauvegarde impossible sur cet appareil",
+            restored: "Comptage restauré",
+            invalidSavedData: "Données enregistrées illisibles",
+            migrationError: "Ancien comptage trop élevé pour être converti",
+            invalidCount: "Saisissez un nombre entier positif ou nul",
+            clearConfirmation: "Effacer tous les oiseaux comptés ?",
+            descriptionPlaceholder: "Description de l’oiseau…",
+            descriptionLabel: index => `Description de l’oiseau non identifié n° ${index + 1}`,
+            removeUnidentifiedLabel: index => `Supprimer l’oiseau non identifié n° ${index + 1}`,
+            countLabel: name => `Nombre observé : ${name}`,
+            addBirdLabel: name => `Ajouter une observation de ${name}`,
+            removeBirdLabel: name => `Retirer une observation de ${name}`,
+            total: count => `${count} ${count === 1 ? "oiseau" : "oiseaux"}`,
+            species: count => `${count} ${count === 1 ? "espèce identifiée" : "espèces identifiées"}`
+        } : {
+            title: "Bird count",
+            brand: "GARDEN BIRD OBSERVATIONS",
+            intro: "Record the birds you observe. Your count is saved automatically on this device.",
+            countSummary: "Count summary",
+            birdSpecies: "Bird species",
+            unidentifiedHeading: "Unidentified birds",
+            unidentifiedHelp: "Add one line for each bird and describe it.",
+            addUnidentified: "+ Add an unidentified bird",
+            resourcesHeading: "Useful resources",
+            gardenResource: "Birds in Gardens",
+            lpoResource: "League for the Protection of Birds (LPO)",
+            confusionResource: "Species identification guide",
+            lpoSpeciesResource: "Species profiles (LPO)",
+            gardenSpeciesResource: "Species profiles (Birds in Gardens)",
+            lpoInventoryResource: "Bird inventory sheet (LPO Île-de-France)",
+            printChecklist: "Print this page as a bird checklist",
+            franceBirdsResource: "Bird species recorded in France (Wikipedia, French)",
+            footer: "A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.",
+            ready: "Ready",
+            clearAll: "Clear all",
+            saved: "Saved on this device",
+            saveError: "Unable to save on this device",
+            restored: "Count restored",
+            invalidSavedData: "Saved data could not be read",
+            migrationError: "Previous unidentified count is too large to convert",
+            invalidCount: "Enter a whole number greater than or equal to zero",
+            clearConfirmation: "Clear all counted birds?",
+            descriptionPlaceholder: "Description of the bird…",
+            descriptionLabel: index => `Description of unidentified bird #${index + 1}`,
+            removeUnidentifiedLabel: index => `Remove unidentified bird #${index + 1}`,
+            countLabel: name => `Count of ${name}`,
+            addBirdLabel: name => `Add one ${name}`,
+            removeBirdLabel: name => `Remove one ${name}`,
+            total: count => `${count} ${count === 1 ? "bird" : "birds"}`,
+            species: count => `${count} identified ${count === 1 ? "species" : "species"}`
+        };
+        const birdEnglishNames = {
+            "461": "Dunnock",
+            "472": "White Wagtail",
+            "511": "Eurasian Bullfinch",
+            "521": "Yellowhammer",
+            "526": "Cirl Bunting",
+            "500": "European Goldfinch",
+            "362": "Western Jackdaw",
+            "358": "Carrion Crow",
+            "148": "Eurasian Sparrowhawk",
+            "491": "Common Starling",
+            "433": "Eurasian Blackcap",
+            "366": "Eurasian Jay",
+            "382": "Short-toed Treecreeper",
+            "414": "Song Thrush",
+            "413": "Redwing",
+            "415": "Mistle Thrush",
+            "498": "Hawfinch",
+            "354": "Western House Martin",
+            "351": "Barn Swallow",
+            "332": "Eurasian Hoopoe",
+            "502": "Common Linnet",
+            "327": "Common Swift",
+            "408": "Common Blackbird",
+            "371": "Eurasian Blue Tit",
+            "370": "Great Tit",
+            "375": "Marsh Tit",
+            "374": "European Crested Tit",
+            "377": "Long-tailed Tit",
+            "493": "House Sparrow",
+            "537": "Rose-ringed Parakeet",
+            "334": "European Green Woodpecker",
+            "337": "Great Spotted Woodpecker",
+            "340": "Lesser Spotted Woodpecker",
+            "363": "Eurasian Magpie",
+            "308": "Feral Pigeon",
+            "310": "Common Wood Pigeon",
+            "518": "Common Chaffinch",
+            "519": "Brambling",
+            "386": "European Robin",
+            "455": "Goldcrest",
+            "394": "Black Redstart",
+            "395": "Common Redstart",
+            "508": "European Serin",
+            "380": "Eurasian Nuthatch",
+            "501": "Eurasian Siskin",
+            "312": "Eurasian Collared Dove",
+            "385": "Eurasian Wren",
+            "499": "European Greenfinch"
+        };
+
+        function applyLanguage() {
+            document.documentElement.lang = language;
+            document.title = ui.title;
+            document.getElementById("brand-text").textContent = ui.brand;
+            document.getElementById("page-title").textContent = ui.title;
+            document.getElementById("page-intro").textContent = ui.intro;
+            document.getElementById("count-summary").setAttribute("aria-label", ui.countSummary);
+            document.getElementById("bird-list").setAttribute("aria-label", ui.birdSpecies);
+            document.getElementById("unidentified-heading").textContent = ui.unidentifiedHeading;
+            document.getElementById("unidentified-help").textContent = ui.unidentifiedHelp;
+            document.getElementById("add-unidentified").textContent = ui.addUnidentified;
+            document.getElementById("resources-heading").textContent = ui.resourcesHeading;
+            document.getElementById("resource-gardens").textContent = ui.gardenResource;
+            document.getElementById("resource-lpo").textContent = ui.lpoResource;
+            document.getElementById("resource-confusion").textContent = ui.confusionResource;
+            document.getElementById("resource-lpo-species").textContent = ui.lpoSpeciesResource;
+            document.getElementById("resource-gardens-species").textContent = ui.gardenSpeciesResource;
+            document.getElementById("resource-lpo-inventory").textContent = ui.lpoInventoryResource;
+            document.getElementById("resource-print").textContent = ui.printChecklist;
+            document.getElementById("resource-france-birds").textContent = ui.franceBirdsResource;
+            document.getElementById("page-footer").textContent = ui.footer;
+            document.getElementById("save-status").textContent = ui.ready;
+            document.getElementById("clear-button").textContent = ui.clearAll;
+        }
+
+        function birdName(bird) {
+            return language === "fr" ? bird.name : birdEnglishNames[bird.img];
+        }
+
+        applyLanguage();
+
+        const birds = [
+            { name: "Accenteur mouchet", img: "461" },
+            { name: "Bergeronnette grise", img: "472" },
+            { name: "Bouvreuil pivoine", img: "511" },
+            { name: "Bruant jaune", img: "521" },
+            { name: "Bruant zizi", img: "526" },
+            { name: "Chardonneret élégant", img: "500" },
+            { name: "Choucas des tours", img: "362" },
+            { name: "Corneille noire", img: "358" },
+            { name: "Épervier d'Europe", img: "148" },
+            { name: "Étourneau sansonnet", img: "491" },
+            { name: "Fauvette à tête noire", img: "433" },
+            { name: "Geai des chênes", img: "366" },
+            { name: "Grimpereau des jardins", img: "382" },
+            { name: "Grive musicienne", img: "414" },
+            { name: "Grive mauvis", img: "413" },
+            { name: "Grive draine", img: "415" },
+            { name: "Grosbec casse-noyaux", img: "498" },
+            { name: "Hirondelle de fenêtre", img: "354" },
+            { name: "Hirondelle rustique", img: "351" },
+            { name: "Huppe fasciée", img: "332" },
+            { name: "Linotte mélodieuse", img: "502" },
+            { name: "Martinet noir", img: "327" },
+            { name: "Merle noir", img: "408" },
+            { name: "Mésange bleue", img: "371" },
+            { name: "Mésange charbonnière", img: "370" },
+            { name: "Mésange nonnette", img: "375" },
+            { name: "Mésange huppée", img: "374" },
+            { name: "Mésange à longue queue", img: "377" },
+            { name: "Moineau domestique", img: "493" },
+            { name: "Perruche à collier", img: "537" },
+            { name: "Pic vert", img: "334" },
+            { name: "Pic épeiche", img: "337" },
+            { name: "Pic épeichette", img: "340" },
+            { name: "Pie bavarde", img: "363" },
+            { name: "Pigeon biset domestique", img: "308" },
+            { name: "Pigeon ramier", img: "310" },
+            { name: "Pinson des arbres", img: "518" },
+            { name: "Pinson du Nord", img: "519" },
+            { name: "Rougegorge familier", img: "386" },
+            { name: "Roitelet huppé", img: "455" },
+            { name: "Rougequeue noir", img: "394" },
+            { name: "Rougequeue à front blanc", img: "395" },
+            { name: "Serin cini", img: "508" },
+            { name: "Sittelle torchepot", img: "380" },
+            { name: "Tarin des aulnes", img: "501" },
+            { name: "Tourterelle turque", img: "312" },
+            { name: "Troglodyte mignon", img: "385" },
+            { name: "Verdier d'Europe", img: "499" }
+        ];
+
+        const counts = Object.create(null);
+        const unidentifiedBirds = [];
+        const birdList = document.getElementById("bird-list");
+        const unidentifiedList = document.getElementById("unidentified-list");
+        const totalCount = document.getElementById("total-count");
+        const speciesCount = document.getElementById("species-count");
+        const saveStatus = document.getElementById("save-status");
+
+        function setStatus(message) {
+            saveStatus.textContent = message;
+        }
+
+        function renderSummary() {
+            const total = birds.reduce((sum, bird) => sum + counts[bird.img], unidentifiedBirds.length);
+            const species = birds.filter(bird => counts[bird.img] > 0).length;
+            totalCount.textContent = ui.total(total);
+            speciesCount.textContent = ui.species(species);
+        }
+
+        function updateCard(bird) {
+            const input = document.getElementById(`count-${bird.img}`);
+            input.value = counts[bird.img];
+            document.getElementById(`decrease-${bird.img}`).disabled = counts[bird.img] === 0;
+        }
+
+        function renderUnidentifiedBirds() {
+            unidentifiedList.replaceChildren();
+            unidentifiedBirds.forEach((birdDescription, index) => {
+                const row = document.createElement("div");
+                row.className = "unidentified-row";
+
+                const description = document.createElement("textarea");
+                description.className = "unidentified-description";
+                description.rows = 2;
+                description.maxLength = 240;
+                description.value = birdDescription;
+                description.placeholder = ui.descriptionPlaceholder;
+                description.setAttribute("aria-label", ui.descriptionLabel(index));
+                description.addEventListener("input", () => {
+                    unidentifiedBirds[index] = description.value;
+                    saveCounts();
+                });
+
+                const remove = document.createElement("button");
+                remove.className = "remove-unidentified";
+                remove.type = "button";
+                remove.textContent = "×";
+                remove.setAttribute("aria-label", ui.removeUnidentifiedLabel(index));
+                remove.addEventListener("click", () => {
+                    unidentifiedBirds.splice(index, 1);
+                    renderUnidentifiedBirds();
+                    renderSummary();
+                    saveCounts();
+                });
+
+                row.append(description, remove);
+                unidentifiedList.append(row);
+            });
+        }
+
+        function saveCounts() {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({ ...counts, unidentifiedBirds }));
+                setStatus(ui.saved);
+            } catch (error) {
+                console.error("Impossible d'enregistrer le comptage.", error);
+                setStatus(ui.saveError);
+            }
+        }
+
+        function adjustCount(bird, adjustment) {
+            counts[bird.img] = Math.max(0, counts[bird.img] + adjustment);
+            updateCard(bird);
+            renderSummary();
+            saveCounts();
+        }
+
+        function loadCounts() {
+            try {
+                const saved = localStorage.getItem(storageKey);
+                if (!saved) return;
+
+                const parsed = JSON.parse(saved);
+                const valid = parsed && typeof parsed === "object" && !Array.isArray(parsed)
+                    && birds.every(bird => parsed[bird.img] === undefined
+                        || (Number.isSafeInteger(parsed[bird.img]) && parsed[bird.img] >= 0))
+                    && (parsed.unidentifiedBirds === undefined
+                        || (Array.isArray(parsed.unidentifiedBirds)
+                            && parsed.unidentifiedBirds.every(description => typeof description === "string")))
+                    && (parsed.unidentified === undefined
+                        || (Number.isSafeInteger(parsed.unidentified) && parsed.unidentified >= 0))
+                    && (parsed.unidentifiedDescription === undefined
+                        || typeof parsed.unidentifiedDescription === "string");
+                if (!valid) throw new Error("Format de comptage invalide.");
+
+                birds.forEach(bird => {
+                    if (parsed[bird.img] !== undefined) counts[bird.img] = parsed[bird.img];
+                });
+                if (Array.isArray(parsed.unidentifiedBirds)) {
+                    unidentifiedBirds.push(...parsed.unidentifiedBirds);
+                } else if (parsed.unidentified > 0) {
+                    if (parsed.unidentified > 1000) {
+                        throw new Error("Ancien comptage non identifié trop élevé pour être converti.");
+                    }
+                    for (let index = 0; index < parsed.unidentified; index++) {
+                        unidentifiedBirds.push(index === 0 ? parsed.unidentifiedDescription || "" : "");
+                    }
+                }
+                setStatus(ui.restored);
+            } catch (error) {
+                console.error("Impossible de lire le comptage enregistré.", error);
+                setStatus(error.message === "Ancien comptage non identifié trop élevé pour être converti."
+                    ? ui.migrationError
+                    : ui.invalidSavedData);
+            }
+        }
+
+        birds.forEach(bird => {
+            counts[bird.img] = 0;
+
+            const card = document.createElement("article");
+            card.className = "bird-card";
+
+            const image = document.createElement("img");
+            image.className = "bird-image";
+            image.src = `https://cdnfiles1.biolovision.net/common/images/species/${bird.img}.jpg`;
+            image.alt = "";
+            image.loading = "lazy";
+
+            const name = document.createElement("h2");
+            name.className = "bird-name";
+            const displayName = birdName(bird);
+            name.textContent = displayName;
+
+            const controls = document.createElement("div");
+            controls.className = "bird-controls";
+
+            const decrease = document.createElement("button");
+            decrease.className = "step-button";
+            decrease.id = `decrease-${bird.img}`;
+            decrease.type = "button";
+            decrease.textContent = "−";
+            decrease.setAttribute("aria-label", ui.removeBirdLabel(displayName));
+            decrease.addEventListener("click", () => adjustCount(bird, -1));
+
+            const input = document.createElement("input");
+            input.className = "bird-count";
+            input.id = `count-${bird.img}`;
+            input.type = "number";
+            input.min = "0";
+            input.step = "1";
+            input.inputMode = "numeric";
+            input.value = "0";
+            input.setAttribute("aria-label", ui.countLabel(displayName));
+            input.addEventListener("change", () => {
+                const value = Number(input.value);
+                if (!Number.isSafeInteger(value) || value < 0) {
+                    updateCard(bird);
+                    setStatus(ui.invalidCount);
+                    return;
+                }
+                counts[bird.img] = value;
+                updateCard(bird);
+                renderSummary();
+                saveCounts();
+            });
+
+            const increase = document.createElement("button");
+            increase.className = "step-button";
+            increase.type = "button";
+            increase.textContent = "+";
+            increase.setAttribute("aria-label", ui.addBirdLabel(displayName));
+            increase.addEventListener("click", () => adjustCount(bird, 1));
+
+            controls.append(decrease, input, increase);
+            card.append(image, name, controls);
+            birdList.append(card);
+        });
+
+        loadCounts();
+        birds.forEach(updateCard);
+        renderUnidentifiedBirds();
+        renderSummary();
+
+        document.getElementById("add-unidentified").addEventListener("click", () => {
+            unidentifiedBirds.push("");
+            renderUnidentifiedBirds();
+            renderSummary();
+            saveCounts();
+            unidentifiedList.lastElementChild.querySelector("textarea").focus();
+        });
+
+        document.getElementById("resource-print").addEventListener("click", event => {
+            event.preventDefault();
+            window.print();
+        });
+
+        document.getElementById("clear-button").addEventListener("click", () => {
+            if (!window.confirm(ui.clearConfirmation)) return;
+            birds.forEach(bird => {
+                counts[bird.img] = 0;
+                updateCard(bird);
+            });
+            unidentifiedBirds.length = 0;
+            renderUnidentifiedBirds();
+            renderSummary();
+            saveCounts();
+        });
+    </script>
+</body>
+</html>
