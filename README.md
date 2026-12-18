@@ -11,7 +11,7 @@ Ceci est une version mobile approximative de la page "Transmettre les observatio
 
 ## Utilisation
 
-Déployé sur http://vps-b819f624.vps.ovh.net/
+Déployé sur https://garelaplusproche.fr/oiseaux-jardins
 
 ## Dev en local
 
@@ -23,20 +23,3 @@ python -m http.server 8000
 
 Ouvrir http://localhost:8000/ dans un navigateur.
 La sauvegarde est propre à ce navigateur et à cette adresse ; elle ne se synchronise pas entre appareils.
-
-## Mise à jour en production
-
-Sous Windows, ouvrir « Ubuntu sous Windows », puis :
-
-```
-scp /mnt/d/dev-win/projects/local/comptage-oiseaux/* ubuntu@152.228.133.72:~/comptage-oiseaux
-```
-
-## Redémarrer le serveur en production
-
-```
-ssh ubuntu@152.228.133.72
-sudo killall python3
-cd comptage-oiseaux/
-nohup sudo python3 -m http.server 80&
-```
