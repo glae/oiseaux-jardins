@@ -484,7 +484,7 @@
             </ul>
         </details>
 
-        <p class="footer" id="page-footer"><span id="page-footer-text">A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.</span> <a id="repository-link" href="https://github.com/glae/oiseaux-jardins" target="_blank" rel="noopener noreferrer">Source code</a></p>
+        <p class="footer" id="page-footer"><span id="page-footer-text">A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.</span> <a id="repository-link" href="https://github.com/glae/oiseaux-jardins" target="_blank" rel="noopener noreferrer">Source code</a> · <span id="publication-label">Published on</span> <time id="publication-date" datetime="2026-12-19">December 19, 2026</time></p>
     </main>
 
     <script>
@@ -512,6 +512,7 @@
             franceBirdsResource: "Liste des oiseaux recensés en France (Wikipédia)",
             footer: "Version mobile simplifiée de la page « Transmettre les observations de mon jardin » d’Oiseaux des jardins. Les données restent dans le stockage local de ce navigateur.",
             repositoryLink: "Code source",
+            publishedOn: "Publié le",
             ready: "Prêt",
             clearAll: "Tout effacer",
             saved: "Enregistré sur cet appareil",
@@ -552,6 +553,7 @@
             franceBirdsResource: "Bird species recorded in France (Wikipedia, French)",
             footer: "A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.",
             repositoryLink: "Source code",
+            publishedOn: "Published on",
             ready: "Ready",
             clearAll: "Clear all",
             saved: "Saved on this device",
@@ -643,6 +645,12 @@
             document.getElementById("resource-france-birds").textContent = ui.franceBirdsResource;
             document.getElementById("page-footer-text").textContent = ui.footer;
             document.getElementById("repository-link").textContent = ui.repositoryLink;
+            document.getElementById("publication-label").textContent = ui.publishedOn;
+            const publicationDate = document.getElementById("publication-date");
+            publicationDate.textContent = new Intl.DateTimeFormat(
+                language === "fr" ? "fr-FR" : "en-US",
+                { dateStyle: "long", timeZone: "UTC" }
+            ).format(new Date(`${publicationDate.dateTime}T00:00:00Z`));
             document.getElementById("save-status").textContent = ui.ready;
             document.getElementById("clear-button").textContent = ui.clearAll;
         }

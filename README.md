@@ -24,3 +24,7 @@ python -m http.server 8000
 ```
 
 Then open http://localhost:8000/. Data is stored only in this browser and at this address; it does not sync across devices.
+
+## Deploy
+
+Set up `.sftp-deploy.conf` using `.sftp-deploy.conf.example` and configure SSH key authentication and a verified host key. Run `.\deploy.ps1` to upload the page over SFTP. The script updates the publication date on each successful deployment.

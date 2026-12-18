@@ -1,0 +1,5 @@
+Host oiseaux-jardins
+    HostName ftp.cluster121.hosting.ovh.net
+    Port 22
+    User YOUR_SFTP_USERNAME
+    StrictHostKeyChecking yes

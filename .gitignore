@@ -1,2 +1,3 @@
 .ftp-deploy.conf
+.sftp-deploy.conf
 apps.html
