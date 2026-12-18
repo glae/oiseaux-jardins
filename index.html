@@ -484,7 +484,7 @@
             </ul>
         </details>
 
-        <p class="footer" id="page-footer">A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.</p>
+        <p class="footer" id="page-footer"><span id="page-footer-text">A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.</span> <a id="repository-link" href="https://github.com/glae/oiseaux-jardins" target="_blank" rel="noopener noreferrer">Source code</a></p>
     </main>
 
     <script>
@@ -511,6 +511,7 @@
             printChecklist: "Version papier : liste à cocher",
             franceBirdsResource: "Liste des oiseaux recensés en France (Wikipédia)",
             footer: "Version mobile simplifiée de la page « Transmettre les observations de mon jardin » d’Oiseaux des jardins. Les données restent dans le stockage local de ce navigateur.",
+            repositoryLink: "Code source",
             ready: "Prêt",
             clearAll: "Tout effacer",
             saved: "Enregistré sur cet appareil",
@@ -550,6 +551,7 @@
             printChecklist: "Print this page as a bird checklist",
             franceBirdsResource: "Bird species recorded in France (Wikipedia, French)",
             footer: "A simplified mobile version of the “Submit my garden observations” page from Birds in Gardens. Your data stays in this browser’s local storage.",
+            repositoryLink: "Source code",
             ready: "Ready",
             clearAll: "Clear all",
             saved: "Saved on this device",
@@ -639,7 +641,8 @@
             document.getElementById("resource-lpo-inventory").textContent = ui.lpoInventoryResource;
             document.getElementById("resource-print").textContent = ui.printChecklist;
             document.getElementById("resource-france-birds").textContent = ui.franceBirdsResource;
-            document.getElementById("page-footer").textContent = ui.footer;
+            document.getElementById("page-footer-text").textContent = ui.footer;
+            document.getElementById("repository-link").textContent = ui.repositoryLink;
             document.getElementById("save-status").textContent = ui.ready;
             document.getElementById("clear-button").textContent = ui.clearAll;
         }
