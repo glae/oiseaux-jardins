@@ -9,15 +9,14 @@
     <style>
         :root {
             color-scheme: light;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #252a26;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #242824;
             background: #fff;
             font-synthesis: none;
-            text-rendering: optimizeLegibility;
-            --green: #355b43;
+            --green: #315b40;
             --green-dark: #294333;
-            --muted: #606860;
-            --line: #d8ddd8;
+            --muted: #626862;
+            --line: #d9ddd9;
         }
 
         * {
@@ -43,34 +42,20 @@
         }
 
         .page {
-            width: min(100% - 28px, 1100px);
+            width: min(100% - 32px, 960px);
             margin: 0 auto;
-            padding: 28px 0 40px;
-        }
-
-        .topline {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            color: var(--green);
-            font-size: .9rem;
-            font-weight: 700;
-        }
-
-        .brand-icon {
-            font-size: 1.15rem;
+            padding: 32px 0 40px;
         }
 
         .intro {
-            margin-bottom: 22px;
+            margin-bottom: 24px;
         }
 
         h1 {
-            margin: 0 0 8px;
-            color: #203d2c;
-            font-size: clamp(1.7rem, 6vw, 2.45rem);
-            letter-spacing: -.04em;
+            margin: 0 0 6px;
+            color: #242824;
+            font-size: clamp(1.65rem, 5vw, 2rem);
+            font-weight: 600;
         }
 
         .intro p {
@@ -82,9 +67,8 @@
 
         .last-entry {
             margin-top: 8px !important;
-            color: var(--green);
+            color: var(--muted);
             font-size: .84rem;
-            font-weight: 700;
         }
 
         .summary {
@@ -92,9 +76,8 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-bottom: 20px;
-            padding: 12px 0;
-            border-top: 1px solid var(--line);
+            margin-bottom: 18px;
+            padding: 10px 0;
             border-bottom: 1px solid var(--line);
         }
 
@@ -118,9 +101,8 @@
 
         .summary-actions {
             display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 5px;
+            align-items: center;
+            gap: 10px;
         }
 
         .save-status {
@@ -150,7 +132,6 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: 0;
-            border-top: 1px solid var(--line);
         }
 
         .bird-card {
@@ -166,7 +147,6 @@
         .bird-image {
             width: 58px;
             height: 58px;
-            background: #f0f2ef;
             object-fit: cover;
         }
 
@@ -179,7 +159,6 @@
         .unidentified-section {
             margin-top: 24px;
             padding: 16px 0;
-            border-top: 1px solid var(--line);
             border-bottom: 1px solid var(--line);
         }
 
@@ -230,8 +209,8 @@
         .remove-unidentified {
             width: 42px;
             height: 42px;
-            border: 1px solid #d8c9c6;
-            background: #fff;
+            border: 0;
+            background: transparent;
             color: #a43730;
             font-size: 1.25rem;
             cursor: pointer;
@@ -239,12 +218,11 @@
         }
 
         .add-unidentified {
-            width: 100%;
-            min-height: 44px;
+            min-height: 42px;
             margin-top: 12px;
-            padding: 8px 12px;
-            border: 1px solid var(--green);
-            background: #fff;
+            padding: 8px 0;
+            border: 0;
+            background: transparent;
             color: var(--green-dark);
             font-weight: 700;
             cursor: pointer;
@@ -252,13 +230,14 @@
         }
 
         .add-unidentified:hover {
-            background: #f3f5f3;
+            text-decoration: underline;
         }
 
         .bird-controls {
             display: flex;
             align-items: center;
-            gap: 7px;
+            width: max-content;
+            border: 1px solid var(--line);
         }
 
         .step-button {
@@ -267,8 +246,8 @@
             height: 42px;
             flex: 0 0 42px;
             place-items: center;
-            border: 1px solid var(--line);
-            background: #fff;
+            border: 0;
+            background: transparent;
             color: var(--green);
             font-size: 1.35rem;
             font-weight: 600;
@@ -277,8 +256,7 @@
         }
 
         .step-button:hover:not(:disabled) {
-            border-color: var(--green);
-            background: #edf5eb;
+            background: #f5f6f5;
         }
 
         .step-button:disabled {
@@ -290,8 +268,10 @@
             width: 48px;
             height: 42px;
             padding: 0 3px;
-            border: 1px solid var(--line);
-            background: #fff;
+            border: 0;
+            border-right: 1px solid var(--line);
+            border-left: 1px solid var(--line);
+            background: transparent;
             color: #203d2c;
             font-size: 1.1rem;
             font-weight: 700;
@@ -347,14 +327,14 @@
 
             .bird-list {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px;
+                column-gap: 24px;
             }
 
             .bird-card {
                 grid-template-columns: 54px minmax(0, 1fr);
                 align-content: center;
                 gap: 8px 11px;
-                padding: 12px;
+                padding: 10px 0;
             }
 
             .bird-image {
@@ -401,11 +381,6 @@
                 padding: 0;
             }
 
-            .summary {
-                position: static;
-                box-shadow: none;
-            }
-
             .summary-actions,
             .bird-controls,
             details,
@@ -422,8 +397,7 @@
             .bird-card {
                 grid-template-columns: 38px minmax(0, 1fr) 22px;
                 min-height: 54px;
-                padding: 6px;
-                box-shadow: none;
+                padding: 6px 0;
             }
 
             .bird-card::after {
@@ -451,7 +425,6 @@
                 min-height: 1.5em;
                 border: 0;
                 border-bottom: 1px solid #888;
-                border-radius: 0;
                 resize: none;
             }
 
@@ -471,7 +444,6 @@
 </head>
 <body>
     <main class="page">
-        <div class="topline"><span class="brand-icon" aria-hidden="true">🐦</span> <span id="brand-text">GARDEN BIRD OBSERVATIONS</span></div>
         <header class="intro">
             <h1 id="page-title">Bird count</h1>
             <p id="page-intro">Record the birds you observe. Your count is saved automatically on this device.</p>
@@ -520,7 +492,6 @@
         const language = (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
         const ui = language === "fr" ? {
             title: "Comptage des oiseaux",
-            brand: "OBSERVATIONS AU JARDIN",
             intro: "Notez les oiseaux observés. Votre comptage est enregistré automatiquement sur cet appareil.",
             lastEntryEmpty: "Dernière saisie : aucune pour le moment",
             lastEntryUnknown: "Dernière saisie : date inconnue",
@@ -651,7 +622,6 @@
         function applyLanguage() {
             document.documentElement.lang = language;
             document.title = ui.title;
-            document.getElementById("brand-text").textContent = ui.brand;
             document.getElementById("page-title").textContent = ui.title;
             document.getElementById("page-intro").textContent = ui.intro;
             document.getElementById("last-entry").textContent = ui.lastEntryEmpty;
