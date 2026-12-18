@@ -1,5 +1,7 @@
 # Garden Bird Counter
 
+![](https://img.shields.io/badge/status-active-green?style=flat-square)
+
 A mobile-friendly page for recording birds seen in your garden. Counts are saved in your browser, and the page shows when they were last updated.
 
 - Use **Clear all** to reset the counts.
