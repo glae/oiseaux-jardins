@@ -86,6 +86,13 @@
             line-height: 1.55;
         }
 
+        .last-entry {
+            margin-top: 8px !important;
+            color: var(--green);
+            font-size: .84rem;
+            font-weight: 700;
+        }
+
         .summary {
             position: sticky;
             z-index: 2;
@@ -495,6 +502,7 @@
         <header class="intro">
             <h1 id="page-title">Bird count</h1>
             <p id="page-intro">Record the birds you observe. Your count is saved automatically on this device.</p>
+            <p class="last-entry" id="last-entry" aria-live="polite">Last entry: none yet</p>
         </header>
 
         <section class="summary" id="count-summary" aria-label="Count summary">
@@ -541,6 +549,9 @@
             title: "Comptage des oiseaux",
             brand: "OBSERVATIONS AU JARDIN",
             intro: "Notez les oiseaux observés. Votre comptage est enregistré automatiquement sur cet appareil.",
+            lastEntryEmpty: "Dernière saisie : aucune pour le moment",
+            lastEntryUnknown: "Dernière saisie : date inconnue",
+            lastEntryAt: date => `Dernière saisie : ${date}`,
             countSummary: "Résumé du comptage",
             birdSpecies: "Espèces d'oiseaux",
             unidentifiedHeading: "Oiseaux non identifiés",
@@ -577,6 +588,9 @@
             title: "Bird count",
             brand: "GARDEN BIRD OBSERVATIONS",
             intro: "Record the birds you observe. Your count is saved automatically on this device.",
+            lastEntryEmpty: "Last entry: none yet",
+            lastEntryUnknown: "Last entry: date unavailable",
+            lastEntryAt: date => `Last entry: ${date}`,
             countSummary: "Count summary",
             birdSpecies: "Bird species",
             unidentifiedHeading: "Unidentified birds",
@@ -667,6 +681,7 @@
             document.getElementById("brand-text").textContent = ui.brand;
             document.getElementById("page-title").textContent = ui.title;
             document.getElementById("page-intro").textContent = ui.intro;
+            document.getElementById("last-entry").textContent = ui.lastEntryEmpty;
             document.getElementById("count-summary").setAttribute("aria-label", ui.countSummary);
             document.getElementById("bird-list").setAttribute("aria-label", ui.birdSpecies);
             document.getElementById("unidentified-heading").textContent = ui.unidentifiedHeading;
@@ -745,6 +760,7 @@
 
         const counts = Object.create(null);
         const unidentifiedBirds = [];
+        let lastEntryDate = null;
         const birdList = document.getElementById("bird-list");
         const unidentifiedList = document.getElementById("unidentified-list");
         const totalCount = document.getElementById("total-count");
@@ -760,6 +776,24 @@
             const species = birds.filter(bird => counts[bird.img] > 0).length;
             totalCount.textContent = ui.total(total);
             speciesCount.textContent = ui.species(species);
+        }
+
+        function renderLastEntry() {
+            const hasEntries = unidentifiedBirds.length > 0
+                || birds.some(bird => counts[bird.img] > 0);
+            if (!lastEntryDate) {
+                document.getElementById("last-entry").textContent = hasEntries
+                    ? ui.lastEntryUnknown
+                    : ui.lastEntryEmpty;
+                return;
+            }
+
+            const dateLocale = language === "fr" ? "fr-FR" : "en-GB";
+            const formattedDate = new Intl.DateTimeFormat(dateLocale, {
+                dateStyle: "medium",
+                timeStyle: "short"
+            }).format(lastEntryDate);
+            document.getElementById("last-entry").textContent = ui.lastEntryAt(formattedDate);
         }
 
         function updateCard(bird) {
@@ -805,7 +839,14 @@
 
         function saveCounts() {
             try {
-                localStorage.setItem(storageKey, JSON.stringify({ ...counts, unidentifiedBirds }));
+                const now = new Date();
+                localStorage.setItem(storageKey, JSON.stringify({
+                    ...counts,
+                    unidentifiedBirds,
+                    lastUpdated: now.toISOString()
+                }));
+                lastEntryDate = now;
+                renderLastEntry();
                 setStatus(ui.saved);
             } catch (error) {
                 console.error("Impossible d'enregistrer le comptage.", error);
@@ -835,7 +876,10 @@
                     && (parsed.unidentified === undefined
                         || (Number.isSafeInteger(parsed.unidentified) && parsed.unidentified >= 0))
                     && (parsed.unidentifiedDescription === undefined
-                        || typeof parsed.unidentifiedDescription === "string");
+                        || typeof parsed.unidentifiedDescription === "string")
+                    && (parsed.lastUpdated === undefined
+                        || (typeof parsed.lastUpdated === "string"
+                            && Number.isFinite(Date.parse(parsed.lastUpdated))));
                 if (!valid) throw new Error("Format de comptage invalide.");
 
                 birds.forEach(bird => {
@@ -850,6 +894,9 @@
                     for (let index = 0; index < parsed.unidentified; index++) {
                         unidentifiedBirds.push(index === 0 ? parsed.unidentifiedDescription || "" : "");
                     }
+                }
+                if (parsed.lastUpdated !== undefined) {
+                    lastEntryDate = new Date(parsed.lastUpdated);
                 }
                 setStatus(ui.restored);
             } catch (error) {
@@ -926,6 +973,7 @@
         birds.forEach(updateCard);
         renderUnidentifiedBirds();
         renderSummary();
+        renderLastEntry();
 
         document.getElementById("add-unidentified").addEventListener("click", () => {
             unidentifiedBirds.push("");
