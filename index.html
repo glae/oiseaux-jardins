@@ -3,21 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f3f7ef">
+    <meta name="theme-color" content="#ffffff">
     <title>Bird count</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐤</text></svg>">
     <style>
         :root {
             color-scheme: light;
             font-family: Arial, Helvetica, sans-serif;
-            color: #23332b;
-            background: #f3f7ef;
+            color: #252a26;
+            background: #fff;
             font-synthesis: none;
             text-rendering: optimizeLegibility;
-            --green: #276344;
-            --green-dark: #194b32;
-            --muted: #627168;
-            --line: #e2e9df;
+            --green: #355b43;
+            --green-dark: #294333;
+            --muted: #606860;
+            --line: #d8ddd8;
         }
 
         * {
@@ -59,13 +59,7 @@
         }
 
         .brand-icon {
-            display: grid;
-            width: 38px;
-            height: 38px;
-            place-items: center;
-            border-radius: 12px;
-            background: #e3eddf;
-            font-size: 1.35rem;
+            font-size: 1.15rem;
         }
 
         .intro {
@@ -94,20 +88,14 @@
         }
 
         .summary {
-            position: sticky;
-            z-index: 2;
-            top: 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
             margin-bottom: 20px;
-            padding: 14px;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            background: rgb(255 255 255 / 96%);
-            box-shadow: 0 5px 18px rgb(34 61 43 / 7%);
-            backdrop-filter: blur(8px);
+            padding: 12px 0;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
         }
 
         .summary-count {
@@ -145,8 +133,7 @@
         .clear-button {
             min-height: 40px;
             padding: 0 12px;
-            border: 1px solid #d5dfd4;
-            border-radius: 10px;
+            border: 1px solid var(--line);
             background: #fff;
             color: #42564a;
             font-size: .82rem;
@@ -162,7 +149,8 @@
         .bird-list {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 0;
+            border-top: 1px solid var(--line);
         }
 
         .bird-card {
@@ -171,18 +159,14 @@
             align-items: center;
             gap: 12px;
             min-height: 84px;
-            padding: 11px;
-            border: 1px solid var(--line);
-            border-radius: 15px;
-            background: #fff;
-            box-shadow: 0 2px 6px rgb(34 61 43 / 3%);
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
         }
 
         .bird-image {
             width: 58px;
             height: 58px;
-            border-radius: 11px;
-            background: #edf2e9;
+            background: #f0f2ef;
             object-fit: cover;
         }
 
@@ -194,10 +178,9 @@
 
         .unidentified-section {
             margin-top: 24px;
-            padding: 16px;
-            border: 1px solid var(--line);
-            border-radius: 15px;
-            background: #fff;
+            padding: 16px 0;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
         }
 
         .unidentified-section h2 {
@@ -223,8 +206,7 @@
             display: block;
             width: 100%;
             padding: 9px 10px;
-            border: 1px solid #dbe5d9;
-            border-radius: 10px;
+            border: 1px solid var(--line);
             background: #fff;
             color: #203d2c;
             font-size: .9rem;
@@ -241,17 +223,14 @@
             grid-template-columns: minmax(0, 1fr) 42px;
             align-items: center;
             gap: 8px;
-            padding: 9px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: #fbfcfa;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
         }
 
         .remove-unidentified {
             width: 42px;
             height: 42px;
-            border: 1px solid #e5d6d3;
-            border-radius: 10px;
+            border: 1px solid #d8c9c6;
             background: #fff;
             color: #a43730;
             font-size: 1.25rem;
@@ -264,9 +243,8 @@
             min-height: 44px;
             margin-top: 12px;
             padding: 8px 12px;
-            border: 1px solid #cbdccc;
-            border-radius: 11px;
-            background: #edf5eb;
+            border: 1px solid var(--green);
+            background: #fff;
             color: var(--green-dark);
             font-weight: 700;
             cursor: pointer;
@@ -274,8 +252,7 @@
         }
 
         .add-unidentified:hover {
-            border-color: var(--green);
-            background: #e3efdf;
+            background: #f3f5f3;
         }
 
         .bird-controls {
@@ -290,9 +267,8 @@
             height: 42px;
             flex: 0 0 42px;
             place-items: center;
-            border: 1px solid #dbe5d9;
-            border-radius: 12px;
-            background: #f7faf5;
+            border: 1px solid var(--line);
+            background: #fff;
             color: var(--green);
             font-size: 1.35rem;
             font-weight: 600;
@@ -314,8 +290,7 @@
             width: 48px;
             height: 42px;
             padding: 0 3px;
-            border: 1px solid #dbe5d9;
-            border-radius: 10px;
+            border: 1px solid var(--line);
             background: #fff;
             color: #203d2c;
             font-size: 1.1rem;
@@ -333,10 +308,9 @@
 
         details {
             margin-top: 28px;
-            padding: 16px;
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            background: #fff;
+            padding: 14px 0;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
         }
 
         summary {
@@ -402,7 +376,6 @@
                 width: 36px;
                 height: 36px;
                 flex-basis: 36px;
-                border-radius: 10px;
             }
 
             .bird-count {
