@@ -28,3 +28,11 @@ Then open http://localhost:8000/. Data is stored only in this browser and at thi
 ## Deploy
 
 Set up `.sftp-deploy.conf` using `.sftp-deploy.conf.example` with your SFTP username and password. Run `.\deploy.ps1` to upload the page over SFTP to `www/oiseaux-jardins/index.html` (the `oiseaux-jardins` directory in the FTP web root). The script verifies the server's pinned SSH host key and updates the publication date on each successful deployment.
+
+## Publishing changes
+
+In requests, **pousse** means stage the relevant changes, commit them, and push to `origin main`. It does not deploy the site.
+
+**Déploie** means run `.\deploy.ps1`. It updates the publication date and uploads and verifies `www/oiseaux-jardins/index.html` over SFTP. It does not commit or push changes.
+
+When both are requested, deploy first, then commit and push so the published date is included in Git.
