@@ -2,6 +2,8 @@
 
 ![](https://img.shields.io/badge/status-active-green?style=flat-square)
 
+*Please note : well, it is the... 85th bird counter app, apparently... ([source](https://github.com/search?q=birds+counter))*
+
 A mobile-friendly page for recording birds seen in your garden. Counts are saved in your browser, and the page shows when they were last updated.
 
 - Use **Clear all** to reset the counts.
