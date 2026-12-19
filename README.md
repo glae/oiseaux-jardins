@@ -27,4 +27,4 @@ Then open http://localhost:8000/. Data is stored only in this browser and at thi
 
 ## Deploy
 
-Set up `.sftp-deploy.conf` using `.sftp-deploy.conf.example` with your SFTP username and a verified host key. Run `.\deploy.ps1` from an interactive PowerShell window to upload over SFTP; the client can prompt for a password, or use SSH key authentication. The script updates the publication date on each successful deployment.
+Set up `.sftp-deploy.conf` using `.sftp-deploy.conf.example` with your SFTP username and password. Run `.\deploy.ps1` to upload the page over SFTP to `www/oiseaux-jardins/index.html` (the `oiseaux-jardins` directory in the FTP web root). The script verifies the server's pinned SSH host key and updates the publication date on each successful deployment.
